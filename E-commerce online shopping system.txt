@@ -1,0 +1,111 @@
+from abc import ABC, abstractmethod
+class Product:
+    def __init__(self, pid, name, price):
+        self.pid = pid
+        self.name = name
+        self.price = price
+    def display(self):
+        print(f"{self.pid} | {self.name} | ₹{self.price}")
+class User:
+    def __init__(self, name):
+        self.name = name
+class Customer(User):
+    def __init__(self, name):
+        super().__init__(name)
+        self.__cart = []   # Encapsulation
+    def add_to_cart(self, product):
+        self.__cart.append(product)
+        print(f"{product.name} added to cart")
+    def view_cart(self):
+        if not self.__cart:
+            print("Cart is empty!")
+            return
+        total = 0
+        print("\n--- CART ---")
+        for p in self.__cart:
+            p.display()
+            total += p.price
+        print("Total:", total)
+    def get_cart(self):
+        return self.__cart
+class Admin(User):
+    def __init__(self, name):
+        super().__init__(name)
+    def add_product(self, store):
+        pid = input("Enter Product ID: ")
+        name = input("Enter Product Name: ")
+        price = float(input("Enter Price: "))
+        store.products.append(Product(pid, name, price))
+        print("Product added successfully!")
+class Payment(ABC):
+    @abstractmethod
+    def pay(self, amount):
+        pass
+class UPI(Payment):
+    def pay(self, amount):
+        print(f"Paid ₹{amount} using UPI")
+class Card(Payment):
+    def pay(self, amount):
+        print(f"Paid ₹{amount} using Card")
+class Store:
+    def __init__(self):
+        self.products = []
+    def show_products(self):
+        if not self.products:
+            print("No products available")
+            return
+        print("\n--- PRODUCTS ---")
+        for p in self.products:
+            p.display()
+    def find_product(self, pid):
+        for p in self.products:
+            if p.pid == pid:
+                return p
+        return None
+def main():
+    store = Store()
+    admin = Admin("Admin")
+    customer = Customer("User")
+    while True:
+        print("\n--- E-COMMERCE MENU ---")
+        print("1. Add Product (Admin)")
+        print("2. Show Products")
+        print("3. Add to Cart")
+        print("4. View Cart")
+        print("5. Checkout")
+        print("6. Exit")
+        choice = input("Enter choice: ")
+        if choice == "1":
+            admin.add_product(store)
+        elif choice == "2":
+            store.show_products()
+        elif choice == "3":
+            pid = input("Enter Product ID: ")
+            product = store.find_product(pid)
+            if product:
+                customer.add_to_cart(product)
+            else:
+                print("Product not found!")
+        elif choice == "4":
+            customer.view_cart()
+        elif choice == "5":
+            cart = customer.get_cart()
+            if not cart:
+                print("Cart is empty!")
+                continue
+            total = sum(p.price for p in cart)
+            print("Total amount:", total)
+            method = input("Payment method (upi/card): ").lower()
+            if method == "upi":
+                payment = UPI()
+            else:
+                payment = Card()
+            payment.pay(total)
+            print("Order placed successfully!")
+        elif choice == "6":
+            print("Thank you!")
+            break
+        else:
+            print("Invalid choice!")
+if __name__ == "__main__":
+    main()
